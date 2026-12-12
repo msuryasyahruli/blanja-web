@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const BASE_URL = import.meta.env.VITE_API_KEY || import.meta.env.REACT_APP_API_KEY;
+export const BASE_URL = import.meta.env.VITE_API_KEY;
 
 const fetch = axios.create();
 
@@ -21,7 +21,7 @@ fetch.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 export default fetch;

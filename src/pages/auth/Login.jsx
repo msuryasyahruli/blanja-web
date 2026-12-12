@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { login } from "../../config/redux/actions/userAction";
 import { setStorage } from "../../config/storage";
 
+import logo from "../../assets/image/Group 1158.png";
+
 const Login = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -43,11 +45,7 @@ const Login = () => {
           className="d-flex flex-column align-items-center text-center mx-auto"
           style={{ maxWidth: 400, minWidth: 300 }}
         >
-          <img
-            src={require("../../assets/image/Group 1158.png")}
-            alt="logo"
-            className="mb-4"
-          />
+          <img src={logo} alt="logo" className="mb-4" />
           <p className="mb-4 font-weight-bold" style={{ fontSize: 18 }}>
             Please login with your account
           </p>

@@ -119,7 +119,7 @@ const Headers = () => {
                     </button>
                     <div className="dropdown">
                       <button
-                        className="btn dropdown-toggle p-0 ml-2"
+                        className="btn p-0 ml-2"
                         type="button"
                         data-toggle="dropdown"
                         aria-expanded="false"

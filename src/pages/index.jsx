@@ -1,171 +1,183 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import Headers from "../components/navbar/Headers";
-import Carousel from "../components/carousel/Carousel";
-import { SwiperSlide } from "swiper/react";
 import { useCategories } from "../config/redux/hooks/categoryHook";
 import { useProducts } from "../config/redux/hooks/productHook";
+import { formatIDR } from "../utils/format";
 
-// assets
 import Trend2025Banner from "../assets/image/trend 2020.png";
 import BlackEditionBanner from "../assets/image/black edition.png";
-import CategoryBanner from "../assets/image/Mask Group (3).png";
 import StarsIcon from "../assets/image/Rating 5 stars.png";
 
-const promotions = [
-  { title: "Trend 2025", image: Trend2025Banner },
-  {
-    title: "Black Edition",
-    image: BlackEditionBanner,
-  },
-  { title: "Trend 2025", image: Trend2025Banner },
-  {
-    title: "Black Edition",
-    image: BlackEditionBanner,
-  },
-];
+const ProductGrid = ({ products, isLoading, onSelect }) => {
+  if (isLoading) {
+    return (
+      <div className="row mx-n2 mb-5">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <div key={idx} className="col-md-3 col-sm-4 col-6 p-2">
+            <div className="card rounded border-0 shadow-sm p-2">
+              <div
+                className="blanja-skeleton rounded mb-2"
+                style={{ aspectRatio: "4/3" }}
+              />
+              <div className="blanja-skeleton rounded mb-1" style={{ height: 16, width: "80%" }} />
+              <div className="blanja-skeleton rounded" style={{ height: 14, width: "50%" }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (!products || products.length === 0) {
+    return (
+      <p className="text-muted py-4 mb-5">
+        No products available right now. Check back soon.
+      </p>
+    );
+  }
+
+  return (
+    <div className="row mx-n2 mb-5">
+      {products.map((data) => (
+        <div key={data.product_id} className="col-md-3 col-sm-4 col-6 p-2">
+          <div
+            role="button"
+            tabIndex={0}
+            className="card h-100 rounded-lg bg-white shadow-sm btn-card overflow-hidden"
+            onClick={() => onSelect(data.product_id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelect(data.product_id);
+              }
+            }}
+          >
+            <div className="overflow-hidden">
+              <img
+                className="card-img-top w-100"
+                src={data.product_thumbnail}
+                alt={data.product_name}
+                style={{ objectFit: "cover", aspectRatio: "4/3" }}
+              />
+            </div>
+            <div className="p-2 p-md-3 d-flex flex-column justify-content-between flex-grow-1">
+              <div>
+                <h6 className="card-title font-weight-bold text-dark mb-1 text-truncate">
+                  {data.product_name}
+                </h6>
+                <p className="text-danger font-weight-bold mb-1">
+                  {formatIDR(data.product_price)}
+                </p>
+              </div>
+              <div>
+                <p className="card-text mb-1 text-truncate">
+                  <small className="text-muted">{data.store_name}</small>
+                </p>
+                <img src={StarsIcon} alt="5 star rating" style={{ height: 14 }} />
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const Home = () => {
   const navigate = useNavigate();
-  const params = {
-    page: 1,
-    limit: 12,
-  };
-
   const { data: categories } = useCategories();
-  const { data: products } = useProducts(params);
+  const { data: products, isLoading } = useProducts({ page: 1, limit: 12 });
+
+  const handleSelectProduct = (id) => navigate(`/detail/${id}`);
 
   return (
     <>
       <Headers />
 
-      <main>
+      <main className="pb-5">
         <div className="container">
-          <Carousel
-            breakpoints={{
-              320: { slidesPerView: 1 },
-              768: { slidesPerView: 2 },
-            }}
-            className="my-4"
-            loop={true}
-            autoPlay={true}
-          >
-            {promotions.map((item, i) => (
-              <SwiperSlide
-                className="carousel-slide position-relative d-flex justify-content-center align-items-center"
-                key={i}
-              >
-                <img
-                  src={item.image}
-                  alt="banner"
-                  className="w-100 h-100 rounded-lg"
-                  style={{ aspectRatio: "24/9", objectFit: "cover" }}
-                />
-              </SwiperSlide>
-            ))}
-          </Carousel>
-          <div className="category">
-            <h2 className="font-weight-bold">Category</h2>
-            <p className="text-black-50">What are you currently looking for</p>
-          </div>
-          <Carousel
-            breakpoints={{
-              0: { slidesPerView: 3 },
-              768: { slidesPerView: 4 },
-              992: { slidesPerView: 5 },
-            }}
-            className="my-2"
-            loop={false}
-            autoPlay={false}
-          >
-            {categories.map((item, i) => (
-              <SwiperSlide
-                className="carousel-slide position-relative d-flex justify-content-center align-items-center"
-                key={i}
-              >
-                <h3 className="position-absolute text-white font-weight-bold">
-                  {item.category_name}
-                </h3>
-                <img
-                  src={CategoryBanner}
-                  alt="banner"
-                  className="w-100 rounded-lg bg-dark"
-                  style={{ aspectRatio: "1/1", objectFit: "cover" }}
-                />
-              </SwiperSlide>
-            ))}
-          </Carousel>
-
-          <div className="mt-5">
-            <h2 className="font-weight-bold">New</h2>
-            <p className="text-black-50">You’ve never seen it before!</p>
-          </div>
-          <div className="row mx-n2 mb-5">
-            {products.map((data, index) => (
-              <div key={index} className="col-md-3 col-sm-4 col-6 p-2">
-                <div
-                  className="card rounded shadow btn-card"
-                  onClick={() => navigate(`/detail/${data.product_id}`)}
+          {/* Editorial Hero */}
+          <section className="blanja-hero my-4 p-4 p-md-5">
+            <div className="row align-items-center">
+              <div className="col-lg-6 mb-4 mb-lg-0">
+                <h1 className="blanja-hero-title font-weight-bold display-4 mb-3">
+                  Clothes from local stores across Indonesia.
+                </h1>
+                <p className="text-muted mb-4" style={{ maxWidth: "44ch" }}>
+                  Browse new arrivals, compare prices in IDR, and order
+                  directly from sellers.
+                </p>
+                <a
+                  href="#new-arrivals"
+                  className="btn btn-danger rounded-pill px-4 py-2 font-weight-bold"
                 >
-                  <img
-                    className="card-img"
-                    src={data.product_thumbnail}
-                    alt="Product"
-                    style={{ objectFit: "cover", aspectRatio: 4 / 3 }}
-                  />
-                  <div className="p-1">
-                    <h6 className="card-title m-0">{data.product_name}</h6>
-                    <h6 className="text-danger card-text m-0">
-                      {new Intl.NumberFormat("id-ID", {
-                        style: "currency",
-                        currency: "idr",
-                      }).format(data.product_price)}
-                    </h6>
-                    <p className="card-text m-0">
-                      <small className="text-muted">{data.store_name}</small>
-                    </p>
-                    <img src={StarsIcon} alt="stars" />
+                  Shop New Arrivals
+                </a>
+              </div>
+              <div className="col-lg-6">
+                <div className="row mx-n2">
+                  <div className="col-6 px-2">
+                    <img
+                      src={Trend2025Banner}
+                      alt="Trend 2025 collection"
+                      className="w-100 rounded-lg shadow-sm"
+                      style={{ aspectRatio: "4/5", objectFit: "cover" }}
+                    />
+                  </div>
+                  <div className="col-6 px-2 pt-4">
+                    <img
+                      src={BlackEditionBanner}
+                      alt="Black Edition collection"
+                      className="w-100 rounded-lg shadow-sm"
+                      style={{ aspectRatio: "4/5", objectFit: "cover" }}
+                    />
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-          <div className="product">
-            <h2 className="font-weight-bold">Popular</h2>
-            <p className="text-black-50">
+            </div>
+          </section>
+
+          {/* Categories */}
+          <section className="my-5">
+            <div className="d-flex flex-wrap align-items-baseline justify-content-between mb-3">
+              <div>
+                <h2 className="font-weight-bold mb-1">Category</h2>
+                <p className="text-muted mb-0">What are you currently looking for</p>
+              </div>
+            </div>
+            <div className="d-flex flex-wrap gap-2" style={{ gap: "0.5rem" }}>
+              {(categories || []).map((item, i) => (
+                <span key={item.category_id || i} className="blanja-category-pill">
+                  {item.category_name}
+                </span>
+              ))}
+            </div>
+          </section>
+
+          {/* New Arrivals */}
+          <section id="new-arrivals" className="mt-5">
+            <h2 className="font-weight-bold mb-1">New</h2>
+            <p className="text-muted mb-3">You’ve never seen it before!</p>
+            <ProductGrid
+              products={products}
+              isLoading={isLoading}
+              onSelect={handleSelectProduct}
+            />
+          </section>
+
+          {/* Popular */}
+          <section className="mt-4">
+            <h2 className="font-weight-bold mb-1">Popular</h2>
+            <p className="text-muted mb-3">
               Find clothes that are trending recently
             </p>
-          </div>
-          <div className="row mx-n2 mb-5">
-            {products.map((data, index) => (
-              <div key={index} className="col-md-3 col-sm-4 col-6 p-2">
-                <div
-                  className="card rounded shadow btn-card"
-                  onClick={() => navigate(`/detail/${data.product_id}`)}
-                >
-                  <img
-                    className="card-img"
-                    src={data.product_thumbnail}
-                    alt="Product"
-                    style={{ objectFit: "cover", aspectRatio: 4 / 3 }}
-                  />
-                  <div className="p-1">
-                    <h6 className="card-title m-0">{data.product_name}</h6>
-                    <h6 className="text-danger card-text m-0">
-                      {new Intl.NumberFormat("id-ID", {
-                        style: "currency",
-                        currency: "idr",
-                      }).format(data.product_price)}
-                    </h6>
-                    <p className="card-text m-0">
-                      <small className="text-muted">{data.store_name}</small>
-                    </p>
-                    <img src={StarsIcon} alt="stars" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+            <ProductGrid
+              products={products}
+              isLoading={isLoading}
+              onSelect={handleSelectProduct}
+            />
+          </section>
         </div>
       </main>
     </>

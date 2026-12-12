@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { register } from "../../config/redux/actions/userAction";
 
+import logo from "../../assets/image/Group 1158.png";
+
 const Register = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
@@ -45,11 +47,7 @@ const Register = () => {
           className="d-flex flex-column align-items-center text-center mx-auto"
           style={{ maxWidth: 400, minWidth: 300 }}
         >
-          <img
-            src={require("../../assets/image/Group 1158.png")}
-            alt="logo"
-            className="mb-4"
-          />
+          <img src={logo} alt="logo" className="mb-4" />
           <p className="mb-4 font-weight-bold" style={{ fontSize: 18 }}>
             Register your new account
           </p>
